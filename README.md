@@ -29,6 +29,13 @@ Run the tests:
 python -m pytest -v
 ```
 
+## Open it in PyCharm
+
+1. File > Open, and pick the `two-pockets` folder.
+2. When PyCharm offers to create a virtual environment from `requirements.txt`, accept. Otherwise go to Settings > Project > Python Interpreter > Add Interpreter > Virtualenv, then open `requirements.txt` and click "Install requirements".
+3. Pick "Run site" from the run menu at the top right and press the green play button. Open http://127.0.0.1:8000.
+4. Pick "Run tests" to run the whole test suite.
+
 ## Where the rates come from
 
 The site tries these in order and always tells you which one it used:
