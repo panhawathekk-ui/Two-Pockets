@@ -1,0 +1,15 @@
+{% if history %}
+<ol class="history">
+  {% for h in history %}
+  <li>
+    <span class="history-pair">{{ h.amount | money(h.from_code) }} {{ h.from_code }} <span class="muted">to</span> {{ h.result | money(h.to_code) }} {{ h.to_code }}</span>
+    <time class="muted" datetime="{{ h.created_at.isoformat() }}">{{ h.created_at | local }}</time>
+  </li>
+  {% endfor %}
+</ol>
+<form action="{{ url_for('clear_history') }}" method="post">
+  <button class="link-btn" type="submit">Clear history</button>
+</form>
+{% else %}
+<p class="muted">Nothing yet. Conversions you make are saved here on this computer.</p>
+{% endif %}

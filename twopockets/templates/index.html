@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two Pockets: dollars, riel and exact change</title>
+  <meta name="description" content="Live exchange rates and the change a Phnom Penh shop owes you, in dollars and riel.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Public+Sans:wght@400;500;600&family=Noto+Sans+Khmer:wght@500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-row">
+      <a class="wordmark" href="{{ url_for('index') }}">
+        <svg class="wordmark-mark" viewBox="0 0 32 24" aria-hidden="true">
+          <rect x="1" y="3" width="18" height="18" rx="3" class="mark-a"/>
+          <rect x="13" y="3" width="18" height="18" rx="3" class="mark-b"/>
+        </svg>
+        Two Pockets
+      </a>
+      <nav aria-label="Sections">
+        <a href="#convert">Convert</a>
+        <a href="#change">Change</a>
+        <a href="#gold">Gold</a>
+        <a href="#rates">Rates</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% if table.status != 'live' %}
+    <p class="notice container" role="status">{{ status }}</p>
+    {% endif %}
+
+    <section class="hero container" id="convert" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title">One price, two pockets, exact change.</h1>
+        <p class="lede">Live exchange rates, plus the change a Phnom Penh shop owes you.</p>
+        <p class="hero-link"><a href="#change">Work out shop change</a></p>
+      </div>
+
+      <form class="converter panel" id="convert-form" action="{{ url_for('index') }}#convert" method="get" data-fragment="{{ url_for('convert_fragment') }}">
+        <div class="field">
+          <label for="amount">Amount</label>
+          <input id="amount" name="amount" inputmode="decimal" autocomplete="off" value="{{ conv.amount }}" required>
+        </div>
+        <div class="pair">
+          <div class="field">
+            <label for="from">From</label>
+            <select id="from" name="from">
+              {% for c in options %}<option value="{{ c.code }}" {% if c.code == conv['from'] %}selected{% endif %}>{{ c.code }} {{ c.name if c.name != c.code }}</option>{% endfor %}
+            </select>
+          </div>
+          <button class="swap" type="button" id="swap" aria-label="Swap currencies" title="Swap currencies">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="field">
+            <label for="to">To</label>
+            <select id="to" name="to">
+              {% for c in options %}<option value="{{ c.code }}" {% if c.code == conv['to'] %}selected{% endif %}>{{ c.code }} {{ c.name if c.name != c.code }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div id="conversion" aria-live="polite">
+          {% include "_conversion.html" %}
+        </div>
+        <button class="btn" type="submit">Convert</button>
+      </form>
+    </section>
+
+    <section class="section container" id="change" aria-labelledby="change-title">
+      <div class="section-head">
+        <h2 id="change-title">What the shop hands back</h2>
+        <p>Price in dollars or riel, pay with either, and see the change in real notes.</p>
+      </div>
+      <div class="change-grid">
+        <form class="panel change-form" id="change-form" action="{{ url_for('index') }}#change" method="get" data-fragment="{{ url_for('change_fragment') }}">
+          <div class="pair pair-tight">
+            <div class="field grow">
+              <label for="price">Price</label>
+              <input id="price" name="price" inputmode="decimal" autocomplete="off" placeholder="7.35" value="{{ change_values.price }}" required>
+            </div>
+            <div class="field">
+              <label for="price_currency">In</label>
+              <select id="price_currency" name="price_currency">
+                <option value="USD" {% if change_values.price_currency == 'USD' %}selected{% endif %}>Dollars</option>
+                <option value="KHR" {% if change_values.price_currency == 'KHR' %}selected{% endif %}>Riel</option>
+              </select>
+            </div>
+          </div>
+          <div class="pair pair-even">
+            <div class="field">
+              <label for="paid_usd">You pay in dollars</label>
+              <input id="paid_usd" name="paid_usd" inputmode="decimal" autocomplete="off" placeholder="10" value="{{ change_values.paid_usd }}">
+            </div>
+            <div class="field">
+              <label for="paid_khr">and in riel</label>
+              <input id="paid_khr" name="paid_khr" inputmode="numeric" autocomplete="off" placeholder="0" value="{{ change_values.paid_khr }}">
+            </div>
+          </div>
+          <div class="field">
+            <label for="shop_rate">Shop rate, riel per dollar</label>
+            <input id="shop_rate" name="shop_rate" inputmode="numeric" autocomplete="off" value="{{ change_values.shop_rate }}">
+            {% if table.rates.KHR %}<p class="hint">Market rate today: {{ table.rates.KHR | rate }}</p>{% endif %}
+          </div>
+          <fieldset class="choice">
+            <legend>Give change as</legend>
+            <label><input type="radio" name="mode" value="mixed" {% if change_values.mode != 'riel' %}checked{% endif %}> Dollars and riel</label>
+            <label><input type="radio" name="mode" value="riel" {% if change_values.mode == 'riel' %}checked{% endif %}> All riel</label>
+          </fieldset>
+          <button class="btn" type="submit">Work it out</button>
+        </form>
+        <div class="change-out" id="change-result" aria-live="polite">
+          {% include "_change.html" %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="gold" aria-labelledby="gold-title">
+      <div class="section-head">
+        <h2 id="gold-title">Gold, by the chi and damlung</h2>
+        <p>{{ gold_status }}</p>
+      </div>
+      <div class="change-grid">
+        <form class="panel" id="gold-form" action="{{ url_for('index') }}#gold" method="get" data-fragment="{{ url_for('gold_fragment') }}">
+          <div class="pair pair-tight">
+            <div class="field grow">
+              <label for="weight">Weight</label>
+              <input id="weight" name="weight" inputmode="decimal" autocomplete="off" value="{{ gold.weight }}" required>
+            </div>
+            <div class="field">
+              <label for="unit">Unit</label>
+              <select id="unit" name="unit">
+                {% for key, (label, grams) in units.items() %}<option value="{{ key }}" {% if key == gold.unit %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="purity">Purity</label>
+            <select id="purity" name="purity">
+              {% for key, (label, share) in purities.items() %}<option value="{{ key }}" {% if key == gold.purity %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <p class="hint">1 damlung = 10 chi = 37.5 g. 1 chi = 10 hun.</p>
+          <button class="btn" type="submit">Price it</button>
+        </form>
+        <div class="change-out" id="gold-result" aria-live="polite">
+          {% include "_gold.html" %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="rates" aria-labelledby="rates-title">
+      <div class="section-head">
+        <h2 id="rates-title">What a dollar buys today</h2>
+        <p>{{ status }}</p>
+      </div>
+      <div class="table-wrap">
+        <table class="board">
+          <thead>
+            <tr><th scope="col">Currency</th><th scope="col" class="num">1 US dollar</th><th scope="col" class="num">1 unit in riel</th><th scope="col" class="num">This week</th></tr>
+          </thead>
+          <tbody>
+            {% for row in board %}
+            <tr>
+              <th scope="row"><span class="code">{{ row.currency.code }}</span> {{ row.currency.name }}</th>
+              <td class="num">{{ row.per_usd | rate }}</td>
+              <td class="num">{% if row.in_khr %}{{ row.in_khr | rate }}{% else %}<span class="muted">n/a</span>{% endif %}</td>
+              <td class="num">{% if row.trend is not none %}<span class="{{ 'up' if row.trend > 0 else 'down' if row.trend < 0 else '' }}">{{ '%+.2f' | format(row.trend) }}%</span>{% else %}<span class="muted">building</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">This week compares the oldest and newest saved day. The site saves each new rate it downloads, so the column fills in as you use it.</p>
+    </section>
+
+    <section class="section container" id="history" aria-labelledby="history-title">
+      <div class="section-head">
+        <h2 id="history-title">Your recent conversions</h2>
+      </div>
+      <div id="history-list" data-fragment="{{ url_for('history_fragment') }}">
+        {% include "_history.html" %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <p>Rates by <a href="https://www.exchangerate-api.com">Exchange Rate API</a>, with a backup from <a href="https://github.com/fawazahmed0/exchange-api">exchange-api</a>. Market rates are mid-market; banks and shops add their own margin.</p>
+      <p>Built in Python with Flask for COSC 121 at AUPP.</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "as_of": "2026-11-11",
+  "note": "Approximate backup only, used when no live source answers and nothing is saved yet. VND and the cross rates come from exchange-rates.org (11 Nov 2026); KHR is a rounded mid-market figure from Wise (Nov 2026). The live site always prefers fresh rates.",
+  "base": "USD",
+  "rates": {
+    "USD": "1",
+    "KHR": "4020",
+    "VND": "25602",
+    "THB": "33.6236",
+    "GBP": "0.7492",
+    "CAD": "1.4188",
+    "HKD": "7.8452",
+    "SGD": "1.2818",
+    "AUD": "1.4555",
+    "EUR": "0.8955",
+    "CNY": "6.6706",
+    "MYR": "4.0572",
+    "INR": "93.9351",
+    "TWD": "32.9723"
+  },
+  "gold_usd_per_ounce": "3975.53",
+  "gold_note": "Gold spot closing price on 11 Nov 2026 (pricegold.net). Backup only."
+}

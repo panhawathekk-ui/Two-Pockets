@@ -1,0 +1,37 @@
+{% if change_error %}
+<p class="error" role="alert">{{ change_error }}</p>
+{% elif change %}
+  {% if change.is_exact_payment %}
+  <p class="change-total">Exact payment. No change.</p>
+  {% else %}
+  <p class="change-total">
+    {% if change.dollars %}<span class="usd">${{ change.dollars }}</span>{% endif %}
+    {% if change.dollars and change.riel %}<span class="and">and</span>{% endif %}
+    {% if change.riel %}<span class="khr">{{ change.riel | money('KHR') }}<span class="riel-sign">៛</span></span>{% endif %}
+  </p>
+  <ul class="notes" aria-label="Notes to hand back">
+    {% for note, count in change.dollar_notes %}
+    <li class="note note-usd"><span class="note-face">${{ note }}</span><span class="note-count">&times; {{ count }}</span></li>
+    {% endfor %}
+    {% for note, count in change.riel_notes %}
+    <li class="note note-khr"><span class="note-face">{{ note | money('KHR') }}<span class="riel-sign">៛</span></span><span class="note-count">&times; {{ count }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <dl class="facts">
+    <div><dt>Exact change owed</dt><dd>{{ change.owed_khr | money('KHR') }}<span class="riel-sign">៛</span> (${{ change.owed_usd | money('USD') }})</dd></div>
+    {% if change.rounding_khr %}<div><dt>Rounded to 100 riel</dt><dd>{{ '%+d' | format(change.rounding_khr) }}<span class="riel-sign">៛</span> for you</dd></div>{% endif %}
+    {% if change.market_difference_khr is not none %}
+    <div><dt>Versus market rate</dt><dd>
+      {% if change.market_difference_khr > 0 %}{{ change.market_difference_khr | money('KHR') }}<span class="riel-sign">៛</span> less than at {{ change.market_rate | rate }}
+      {% elif change.market_difference_khr < 0 %}{{ (-change.market_difference_khr) | money('KHR') }}<span class="riel-sign">៛</span> more than at {{ change.market_rate | rate }}
+      {% else %}The same as at {{ change.market_rate | rate }}{% endif %}
+    </dd></div>
+    {% endif %}
+  </dl>
+{% else %}
+<div class="change-empty">
+  <p class="change-total muted-total">$2 <span class="and">and</span> 2,600<span class="riel-sign">៛</span></p>
+  <p class="hint">Example: a $7.35 coffee paid with a $10 note at 4,000 riel to the dollar. Enter your own bill to see yours.</p>
+</div>
+{% endif %}

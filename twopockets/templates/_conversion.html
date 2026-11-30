@@ -1,0 +1,10 @@
+{% if conv_error %}
+<p class="error" role="alert">{{ conv_error }}</p>
+{% elif conversion %}
+{% set to = currency(conversion.to_code) %}
+<div class="result">
+  <p class="result-figure"><span class="result-num">{{ conversion.result | money(conversion.to_code) }}</span> <span class="result-code">{{ to.code }}</span></p>
+  <p class="result-rate">1 {{ conversion.from_code }} = {{ conversion.rate | rate }} {{ conversion.to_code }}<br>1 {{ conversion.to_code }} = {{ conversion.inverse_rate | rate }} {{ conversion.from_code }}</p>
+  <p class="result-meta">{{ table.source }}, updated {{ table.updated_at | local }}</p>
+</div>
+{% endif %}

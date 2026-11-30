@@ -1,0 +1,23 @@
+{% if gold_error %}
+<p class="error" role="alert">{{ gold_error }}</p>
+{% elif gold_result %}
+<div class="gold-figure">
+  <p class="change-total"><span class="gold-usd">${{ gold_result.usd | money('USD') }}</span></p>
+  {% if gold_result.khr %}<p class="gold-khr">{{ gold_result.khr | money('KHR') }}<span class="riel-sign">៛</span></p>{% endif %}
+  <p class="hint">{{ gold_result.weight | rate }} {{ gold_result.unit_label }} of {{ gold_result.purity_label }} gold, at spot price</p>
+</div>
+<table class="gold-list">
+  <caption>Price per unit, {{ gold_result.purity_label }}</caption>
+  <thead><tr><th scope="col">Unit</th><th scope="col" class="num">US dollars</th><th scope="col" class="num">Riel</th></tr></thead>
+  <tbody>
+    {% for row in gold_result.price_list %}
+    <tr>
+      <th scope="row">1 {{ row.label }}</th>
+      <td class="num">${{ row.usd | money('USD') }}</td>
+      <td class="num">{% if row.khr %}{{ row.khr | money('KHR') }}{% else %}n/a{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="hint">Gold shops buy a little below and sell a little above spot, and jewellery adds a making fee.</p>
+{% endif %}
