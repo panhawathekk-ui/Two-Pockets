@@ -21,7 +21,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser.
+Open http://127.0.0.1:8000 in your browser. (The site uses port 8000 because macOS uses port 5000 for AirPlay, which shows an "Access denied, HTTP 403" page.)
 
 Run the tests:
 
