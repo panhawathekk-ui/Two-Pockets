@@ -9,5 +9,6 @@
 | 5 | When offline, the first page load took about 12 seconds, and so would every later one. | Each request waited for two live sources to time out. | After all live sources fail, reuse the fallback for five minutes before retrying. | `test_offline_does_not_retry_every_request` |
 | 6 | Rounding riel change could show "4,000 riel" instead of one more dollar. | 3,980 riel rounds up to 4,000, which equals the shop rate. | If the rounded riel reaches the shop rate, carry it into one more dollar. | `test_rounding_carries_into_a_dollar` |
 | 7 | One troy ounce of gold came out as $3,999.999... instead of $4,000. | The code divided by 31.1034768 g first (price per gram) and then multiplied back, and that division can't be exact. | Multiply everything first and divide once at the end. | `test_one_ounce_is_the_spot_price` |
+| 8 | On a Mac, opening the site showed "Access to 127.0.0.1 was denied, HTTP 403". | macOS AirPlay Receiver uses port 5000, so it answered instead of Flask. | The site now runs on port 8000 by default. | Checked on macOS |
 
 Add your own bugs here as you find them while testing.
